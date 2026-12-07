@@ -1,0 +1,15 @@
+{
+  "name": "emma-bot",
+  "version": "1.0.0",
+  "description": "桜羽エマ — 伺服器的櫻花樹",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.100",
+    "discord.js": "^14.15.3",
+    "dotenv": "^16.4.5"
+  }
+}
