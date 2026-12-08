@@ -42,14 +42,14 @@ const chat = createWitchChat(client, { dir: __dirname, names: ['艾瑪', '櫻羽
 const BLOOM_LINES = [
   '今天還沒有人來樹下……我會在這裡等大家的。',
   '雖然人還不多，但每一朵花我都有好好數喔。',
-  '慢慢熱鬧起來了～還想看到更多人呢！',
+  '慢慢熱鬧起來了，還想看到更多人呢！',
   '大家都來了，太好了！',
   '好多人……！樹下熱鬧得像祭典一樣！',
 ];
 const REPORT_LINES = [
   '',
   '雖然人不多，但每一朵花我都有好好數喔。',
-  '今天也想看到更多人呢～',
+  '今天也想看到更多人呢！',
   '大家都來了，太好了！',
   '好多人……！樹下熱鬧得像祭典一樣！',
 ];
@@ -151,15 +151,15 @@ async function postDiary(guild, p) {
 
   const lines = [];
   if (p.n > 0) {
-    lines.push(`早安～！昨天有 **${p.n}** 個人來過櫻花樹下，花況是「${sakura.BLOOMS[p.bloom]}」🌸`);
+    lines.push(`早安！昨天有 **${p.n}** 個人來過櫻花樹下，花況是「${sakura.BLOOMS[p.bloom]}」🌸`);
     if (REPORT_LINES[p.bloom]) lines.push(REPORT_LINES[p.bloom]);
   } else {
-    lines.push('早安～！');
+    lines.push('早安！');
   }
   if (p.isRecord) lines.push(`🏆 **${p.n}** 個人是這棵樹最熱鬧的一天！`);
   if (p.grew) {
     const s = sakura.STAGES[p.stage];
-    lines.push(`🎉 櫻花樹長大了！現在是「${s.emoji} ${s.name}」了～這都是大家的功勞！`);
+    lines.push(`🎉 櫻花樹長大了！現在是「${s.emoji} ${s.name}」了，這都是大家的功勞！`);
   }
   if (birthday) lines.push('還有……今天是我的生日！謝謝大家一直陪著櫻花樹，它今天會為大家全開喔🌸');
 
@@ -211,7 +211,7 @@ client.on('messageCreate', async (message) => {
     if (cfg.sakuraReact) message.react('🌸').catch(() => {});
     if (res.newRecord && cfg.sakuraChannelId) {
       await sendTo(message.guild, cfg.sakuraChannelId, {
-        content: `哇……！今天來樹下的人已經有 **${res.people}** 個了，破紀錄了！🌸 花吹雪～`,
+        content: `哇……！今天來樹下的人已經有 **${res.people}** 個了，破紀錄了！好開心喔🌸`,
       });
     }
   } catch (err) {
@@ -268,7 +268,7 @@ function canManageGuild(member) {
 
 async function handleSetup(interaction) {
   if (!canManageGuild(interaction.member)) {
-    return interaction.reply({ content: '啊，這個要有「管理伺服器」權限才能設定喔～', flags: EPHEMERAL });
+    return interaction.reply({ content: '啊，這個要有「管理伺服器」權限才能設定喔。', flags: EPHEMERAL });
   }
   const guild = interaction.guild;
   const sub = interaction.options.getSubcommand();
@@ -292,7 +292,7 @@ async function handleSetup(interaction) {
     }
     setGuildConfig(guild.id, { sakuraChannelId: channel.id });
     return interaction.reply({
-      content: `好～！之後每天早上 ${REPORT_HOUR} 點，我會在 ${channel} 發櫻花日記🌸`,
+      content: `好！之後每天早上 ${REPORT_HOUR} 點，我會在 ${channel} 發櫻花日記🌸`,
       flags: EPHEMERAL,
     });
   }
@@ -303,7 +303,7 @@ async function handleSetup(interaction) {
     const canReact = me.permissions.has(PermissionFlagsBits.AddReactions);
     return interaction.reply({
       content: on
-        ? `好！每個人每天的第一句話，我都會按一朵🌸，讓大家知道自己有被算到～${canReact ? '' : '\n（不過我還沒有「新增反應」權限，要先幫我開喔）'}`
+        ? `好！每個人每天的第一句話，我都會按一朵🌸，讓大家知道自己有被算到。${canReact ? '' : '\n（不過我還沒有「新增反應」權限，要先幫我開喔）'}`
         : '好的，之後我就默默數花，不按🌸了。',
       flags: EPHEMERAL,
     });
