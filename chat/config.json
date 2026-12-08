@@ -1,0 +1,16 @@
+{
+  "names": [
+    "艾瑪",
+    "櫻羽艾瑪"
+  ],
+  "actionRate": 0.3,
+  "shortRate": 0.35,
+  "longRate": 0.15,
+  "replace": [
+    [
+      "啦(?=[！!。，,？?…～~\\s]|$)",
+      ""
+    ]
+  ],
+  "emojiRate": 0.35
+}
