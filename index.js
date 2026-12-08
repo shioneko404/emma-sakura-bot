@@ -5,6 +5,8 @@
 // 不比誰最活躍，只看有沒有人被落下。
 
 require('dotenv').config();
+// 魔女聊天的共用設定（Gemini 金鑰等）放在另一個檔案，.env 的 WITCH_CHAT_ENV 指向它
+if (process.env.WITCH_CHAT_ENV) require('dotenv').config({ path: process.env.WITCH_CHAT_ENV });
 const {
   Client,
   GatewayIntentBits,
@@ -19,13 +21,22 @@ const {
 const sakura = require('./lib/sakura');
 const { renderTree } = require('./lib/treeArt');
 const { getGuildConfig, setGuildConfig } = require('./lib/guildStore');
+const { createWitchChat } = require('./lib/witchChat');
 
 const EPHEMERAL = MessageFlags.Ephemeral;
 const PINK = 0xf8a5c2;
 const REPORT_HOUR = 8; // 每天早上 8 點（台灣時間）發櫻花日記
 
-// 只需要知道「誰說了話」，不需要讀訊息內容（不用 Message Content intent）
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
+// 櫻花樹只需要知道「誰說了話」；Message Content 是聊天功能用的（被 @ 或回覆時讀對話），有填 Gemini 金鑰才要求
+const chatOn = Boolean(process.env.GEMINI_CHAT_API_KEY);
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    ...(chatOn ? [GatewayIntentBits.MessageContent] : []),
+  ],
+});
+const chat = createWitchChat(client, { dir: __dirname, names: ['艾瑪', '櫻羽艾瑪'] });
 
 // --- 台詞 ---------------------------------------------------------------------
 const BLOOM_LINES = [
@@ -191,6 +202,7 @@ async function tick() {
 client.on('messageCreate', async (message) => {
   try {
     if (!message.guild || message.author.bot || message.webhookId || message.system) return;
+    chat.handle(message); // 聊天（只在開放的伺服器、被 @ 或被回覆時）
     sakura.rollover(message.guild.id);
     const res = sakura.touch(message.guild.id, message.author.id);
     if (!res.first) return;
